@@ -1,0 +1,78 @@
+import { useNavigate } from 'react-router-dom'; // Додано для навігації
+import {
+    Sun, Battery, Zap, Activity, TrendingUp, Gauge
+} from 'lucide-react';
+import {
+    AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
+} from 'recharts';
+import {StatCard, ConsumerCard} from "./DashboardCards.tsx"
+import VAGraph from "./VAGraph.tsx";
+
+
+export const Dashboard = ({ history, status, devices, isMqttConnected }: any) => {
+    const navigate = useNavigate();
+    return (
+        <div className="min-h-screen p-4 md:p-8 max-w-7xl mx-auto space-y-8 w-full bg-slate-50 font-sans">
+            <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 w-full">
+                <div><h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">SmartEnergy <span className="text-indigo-600">Pro</span></h1><p className="text-slate-500 text-sm">Real-time system monitoring</p></div>
+                <div className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold ${isMqttConnected ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
+                    <div className={`w-2.5 h-2.5 rounded-full ${isMqttConnected ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'}`}></div>
+                    {isMqttConnected ? 'Live Data' : 'Offline (Showing History)'}
+                </div>
+            </header>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
+                <StatCard title="Solar Generation" value={status.solarPower} unit="W" icon={Sun} color="bg-amber-500" />
+                <StatCard title="Total Load" value={status.dischargePower} unit="W" icon={Zap} color="bg-rose-500" />
+                <StatCard title="Battery Storage" value={status.batteryCharge} unit="%" icon={Battery} color="bg-emerald-500" />
+                <StatCard title="MPPT Efficiency" value={status.mpptEfficiency} unit="%" icon={TrendingUp} color="bg-indigo-500" />
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div className="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                    <h2 className="text-lg font-bold text-slate-800 mb-6">Energy Production vs Usage</h2>
+                    <div className="h-[300px] w-full">
+                        <ResponsiveContainer width="100%" height="100%">
+                            <AreaChart data={history}>
+                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                                <XAxis dataKey="time" tick={{fill: '#94a3b8', fontSize: 10}} minTickGap={60} />
+                                <YAxis tick={{fill: '#94a3b8', fontSize: 12}} />
+                                <Tooltip contentStyle={{borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)'}} />
+                                <Area isAnimationActive={false} type="monotone" dataKey="solar" stroke="#f59e0b" fillOpacity={0.1} fill="#f59e0b" strokeWidth={3} name="Solar (W)" />
+                                <Area isAnimationActive={false} type="monotone" dataKey="consumption" stroke="#f43f5e" fillOpacity={0.1} fill="#f43f5e" strokeWidth={3} name="Load (W)" />
+                            </AreaChart>
+                        </ResponsiveContainer>
+                    </div>
+                </div>
+                <div className="lg:col-span-1 bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col items-center justify-center gap-8">
+                    <Gauge size={80} className="text-indigo-500" />
+                    <div className="text-center">
+                        <p className="text-slate-400 font-bold uppercase text-[10px]">System Voltage</p>
+                        <h2 className="text-5xl font-black text-slate-800">{status.dischargeV.toFixed(1)}V</h2>
+                        <p className="text-slate-400 font-medium">{status.dischargeA.toFixed(2)}A Load</p>
+                    </div>
+                </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {/* Додано обробники кліку для переходів на сторінки аналітики */}
+                <div onClick={() => navigate('/analytics/solar')} className="cursor-pointer transition-transform hover:scale-[1.02]">
+                    <VAGraph title="Solar" icon="☀️" data={history} vKey="solar_v" iKey="solar_i" vColor="#f59e0b" iColor="#10b981" />
+                </div>
+                <div onClick={() => navigate('/analytics/charge')} className="cursor-pointer transition-transform hover:scale-[1.02]">
+                    <VAGraph title="MPPT" icon="🔋" data={history} vKey="charge_v" iKey="charge_i" vColor="#3b82f6" iColor="#8b5cf6" />
+                </div>
+                <div onClick={() => navigate('/analytics/discharge')} className="cursor-pointer transition-transform hover:scale-[1.02]">
+                    <VAGraph title="Load" icon="⚡" data={history} vKey="discharge_v" iKey="discharge_i" vColor="#ef4444" iColor="#6366f1" />
+                </div>
+            </div>
+
+            <section className="space-y-4 pb-8">
+                <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2"><Activity size={24} className="text-indigo-600" /> Devices</h2>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    {devices.map(device => (<ConsumerCard key={device.id} device={device} />))}
+                </div>
+            </section>
+        </div>
+    );
+};
