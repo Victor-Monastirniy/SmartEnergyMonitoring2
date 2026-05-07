@@ -12,7 +12,7 @@ export const StatCard = ({ title, value, unit, icon: Icon, color }: any) => (
 
 export const ConsumerCard = ({ device }: { device: ConsumerDevice }) => {
     const Icon = device.icon;
-    const isOnline = device.consumption > 1;
+    const isOnline = device.consumption > 0.1;
     return (
         <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between transition-all hover:border-indigo-100">
             <div className="flex items-center gap-4">
@@ -20,7 +20,7 @@ export const ConsumerCard = ({ device }: { device: ConsumerDevice }) => {
                 <div><h3 className="font-bold text-slate-800">{device.name}</h3><span className={`text-xs font-medium uppercase ${isOnline ? 'text-emerald-500' : 'text-slate-400'}`}>{isOnline ? 'Active' : 'Standby'}</span></div>
             </div>
             <div className="text-right">
-                <p className="text-lg font-bold text-slate-800">{device.consumption.toFixed(0)}W</p>
+                <p className="text-lg font-bold text-slate-800">{device.consumption.toFixed(1)}W</p>
                 <p className="text-[10px] text-slate-400">{device.voltage.toFixed(1)}V / {device.current.toFixed(2)}A</p>
             </div>
         </div>

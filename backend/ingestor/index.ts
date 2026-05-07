@@ -49,16 +49,33 @@ mqttClient.on("message", (topic, message) => {
                 return
             }
             const point = new Point("sensor-data")
-                .tag("deviceId", "esp32") //TODO add device id
-                .floatField("i", parseFloat(data.i))
-                .floatField("u", parseFloat(data.u))
-                .timestamp(data.timestamp)
+                .tag("deviceId", "esp32")
+                .floatField("solar_v", data.solar?.v || 0)
+                .floatField("solar_i", data.solar?.i || 0)
+                .floatField("charge_v", data.charge?.v || 0)
+                .floatField("charge_i", data.charge?.i || 0)
+                .floatField("discharge_v", data.discharge?.v || 0)
+                .floatField("discharge_i", data.discharge?.i || 0)
+                .floatField("solar_p", (data.solar?.v || 0) * (data.solar?.i || 0))
+                .floatField("charge_p", (data.charge?.v || 0) * (data.charge?.i || 0))
+                .floatField("discharge_p", (data.discharge?.v || 0) * (data.discharge?.i || 0))
+                .floatField("battery_charge", data.battery?.charge || 0)
+                .timestamp(new Date(data.timestamp))
+
+            // Write device data if needed, or just specific device fields
+            if (data.devices) {
+                Object.keys(data.devices).forEach(devId => {
+                    point.floatField(`${devId}_v`, data.devices[devId].v);
+                    point.floatField(`${devId}_i`, data.devices[devId].i);
+                    point.floatField(`${devId}_p`, data.devices[devId].v * data.devices[devId].i);
+                });
+            }
 
             // Збереження даних в InfluxDB
             writeApi.writePoint(point)
 
             // Лог
-            console.log(new Date(data.timestamp).toLocaleString(), "i:", data.i, "u:", data.u)
+            console.log(new Date(data.timestamp).toLocaleString(), "Solar P:", (data.solar?.v * data.solar?.i || 0).toFixed(1), "Load P:", (data.discharge?.v * data.discharge?.i || 0).toFixed(1))
         } catch (error) {
             console.error("Помилка парсингу:", error instanceof Error ? error.message : error)
             console.error("Payload:", payload)

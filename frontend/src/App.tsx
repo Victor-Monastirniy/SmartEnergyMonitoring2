@@ -39,25 +39,25 @@ const App = () => {
   const formatTime = (date: Date) => date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
   useEffect(() => {
-  //   fetch('http://localhost:3000/api/history')
-  //       .then(res => res.json())
-  //       .then(data => {
-  //         const historyData = data.map((d: any) => ({
-  //           timestamp: new Date(d.time).getTime(),
-  //           time: formatTime(new Date(d.time)),
-  //           solar: d.solar_p || 0,
-  //           consumption: d.discharge_p || 0,
-  //           solar_v: d.solar_v || 0,
-  //           solar_i: d.solar_i || 0,
-  //           charge_v: d.charge_v || 0,
-  //           charge_i: d.charge_i || 0,
-  //           discharge_v: d.discharge_v || 0,
-  //           discharge_i: d.discharge_i || 0,
-  //         })).sort((a: any, b: any) => a.timestamp - b.timestamp);
-  //
-  //         setHistory(historyData);
-  //       })
-  //       .catch(err => console.error("History load failed", err));
+     fetch('http://localhost:3000/api/history')
+         .then(res => res.json())
+         .then(data => {
+           const historyData = data.map((d: any) => ({
+             timestamp: new Date(d.time).getTime(),
+             time: formatTime(new Date(d.time)),
+             solar: d.solar_p || 0,
+             consumption: d.discharge_p || 0,
+             solar_v: d.solar_v || 0,
+             solar_i: d.solar_i || 0,
+             charge_v: d.charge_v || 0,
+             charge_i: d.charge_i || 0,
+             discharge_v: d.discharge_v || 0,
+             discharge_i: d.discharge_i || 0,
+           })).sort((a: any, b: any) => a.timestamp - b.timestamp);
+  
+           setHistory(historyData);
+         })
+         .catch(err => console.error("History load failed", err));
 
     if (!globalMqttClient) {
       globalMqttClient = mqtt.connect('ws://localhost:9001', {
@@ -71,14 +71,24 @@ const App = () => {
     const handleMessage = (topic: string, message: Buffer) => {
       try {
         const payload = JSON.parse(message.toString());
-        const now = new Date();
 
         if (topic === 'sensor/data') {
+          if (payload.status === 'offline') {
+            setIsMqttConnected(false);
+            setDevices(prev => prev.map(d => ({ ...d, voltage: 0, current: 0, consumption: 0 })));
+            return;
+          }
+          if (payload.status === 'online') {
+            setIsMqttConnected(true);
+          } else if (payload.status === undefined) {
+             // Fallback for messages that don't have a status but are data
+             setIsMqttConnected(true);
+          }
           lastDataTime.current = Date.now();
-          setIsMqttConnected(true);
 
           const pS = (payload.solar?.v || 0) * (payload.solar?.i || 0);
           const pD = (payload.discharge?.v || 0) * (payload.discharge?.i || 0);
+          const dataTimestamp = payload.timestamp ? new Date(payload.timestamp) : new Date();
 
           setStatus(prev => ({
             ...prev,
@@ -89,13 +99,14 @@ const App = () => {
             dischargePower: pD,
             dischargeV: payload.discharge?.v || 0,
             dischargeA: payload.discharge?.i || 0,
+            batteryCharge: payload.battery?.charge || prev.batteryCharge,
             mpptEfficiency: pS > 0 ? (((payload.charge?.v || 0) * (payload.charge?.i || 0)) / pS) * 100 : 0,
           }));
 
           setHistory(prev => {
             const newPoint: HistoryPoint = {
-              timestamp: now.getTime(),
-              time: formatTime(now),
+              timestamp: dataTimestamp.getTime(),
+              time: formatTime(dataTimestamp),
               solar: pS,
               consumption: pD,
               solar_v: payload.solar?.v || 0,
@@ -119,7 +130,18 @@ const App = () => {
     };
 
     client.on('message', handleMessage);
-    return () => { client.removeListener('message', handleMessage); };
+
+    const interval = setInterval(() => {
+      if (Date.now() - lastDataTime.current > 5000) {
+        setIsMqttConnected(false);
+        setDevices(prev => prev.map(d => ({ ...d, voltage: 0, current: 0, consumption: 0 })));
+      }
+    }, 2000);
+
+    return () => {
+      client.removeListener('message', handleMessage);
+      clearInterval(interval);
+    };
   }, []);
 
   return (

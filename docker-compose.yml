@@ -6,10 +6,12 @@ services:
     volumes:
       - influxdb_data:/var/lib/influxdb2
     environment:
+      - DOCKER_INFLUXDB_INIT_MODE=setup
       - DOCKER_INFLUXDB_INIT_USERNAME=admin
-      - DOCKER_INFLUXDB_INIT_PASSWORD=password12345
+      - DOCKER_INFLUXDB_INIT_PASSWORD=verylongpassword123
       - DOCKER_INFLUXDB_INIT_ORG=my-home
       - DOCKER_INFLUXDB_INIT_BUCKET=energy_monitor
+      - DOCKER_INFLUXDB_INIT_ADMIN_TOKEN=verylongpassword123
 
 
   # MQTT Broker
@@ -53,6 +55,23 @@ services:
       - WATCHPACK_POLLING=true
     depends_on:
       - mosquitto
+      - history-api
+
+  # History API (Microservice for historical data)
+  history-api:
+    build:
+      context: ./backend/history-api
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    depends_on:
+      - influxdb
+    environment:
+      - INFLUX_URL=http://influxdb:8086
+      - INFLUX_TOKEN=verylongpassword123
+      - INFLUX_ORG=my-home
+      - INFLUX_BUCKET=energy_monitor
+      - PORT=3000
 
 volumes:
   influxdb_data: # Тут ми оголошуємо том для всього проєкту

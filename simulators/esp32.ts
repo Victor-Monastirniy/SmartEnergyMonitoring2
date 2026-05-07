@@ -26,17 +26,36 @@ client.on("connect", () => {
     setInterval(() => {
         // Генерація даних
         const timestamp = Date.now()
-            const i = (10 + Math.random() * 3).toFixed(2)
-        const u = (220 + Math.random() * 10).toFixed(2)
-
+        
+        // Solar Generation
         const solarV = Number((150 + Math.random() * 10).toFixed(1));
         const solarI = Number((2.0 + Math.random() * 1.5).toFixed(2));
+        
+        // Battery / MPPT
+        const chargeV = Number((27 + Math.random() * 1).toFixed(2));
+        const chargeI = Number((5 + Math.random() * 5).toFixed(2));
+        
+        // Discharge / Main Load
+        const dischargeV = Number((26 + Math.random() * 1).toFixed(2));
+        const dischargeI = Number((8 + Math.random() * 4).toFixed(2));
+        
+        const batteryCharge = 82 + (Math.random() * 5); // %
+
+        // Consumers (3 devices)
+        const devices = {
+            dev1: { v: 230, i: Number((0.5 + Math.random() * 0.5).toFixed(2)) },
+            dev2: { v: 230, i: Number((1.2 + Math.random() * 0.8).toFixed(2)) },
+            dev3: { v: 5, i: Number((1.0 + Math.random() * 2.0).toFixed(2)) }
+        };
 
         const payload = {
+            status: "online",
             timestamp: timestamp,
             solar: { v: solarV, i: solarI },
-            i: i,
-            u: u
+            charge: { v: chargeV, i: chargeI },
+            discharge: { v: dischargeV, i: dischargeI },
+            battery: { charge: batteryCharge },
+            devices: devices
         }
         // Надсилання (публікування) даних
         client.publish(
@@ -46,7 +65,7 @@ client.on("connect", () => {
         )
 
         // Логування:
-        console.log(`Відправлено: напруга ${u} В, струм ${i} А`)
+        console.log(`Відправлено: Solar ${solarV}V, Load ${payload.discharge.i}A, Battery ${batteryCharge.toFixed(1)}%`)
     }, PUBLISH_INTERVAL_MS) // Надсилаємо дані кожні PUBLISH_INTERVAL_MS мілісекунд
 })
 

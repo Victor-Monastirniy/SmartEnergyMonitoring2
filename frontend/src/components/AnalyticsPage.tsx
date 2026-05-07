@@ -9,24 +9,36 @@ const AnalyticsPage = () => {
     const [data, setData] = useState([]);
     const [range, setRange] = useState('1h');
     const [loading, setLoading] = useState(false);
+    const [hiddenKeys, setHiddenKeys] = useState<Record<string, boolean>>({});
+
+    const toggleKey = (e: any) => {
+        const { dataKey } = e;
+        setHiddenKeys(prev => ({ ...prev, [dataKey]: !prev[dataKey] }));
+    };
 
     const configs: any = {
         solar: { title: 'Solar', v: 'solar_v', i: 'solar_i', colorV: '#f59e0b', colorI: '#10b981' },
         charge: { title: 'MPPT Charge', v: 'charge_v', i: 'charge_i', colorV: '#3b82f6', colorI: '#8b5cf6' },
         discharge: { title: 'System Load', v: 'discharge_v', i: 'discharge_i', colorV: '#ef4444', colorI: '#6366f1' },
+        production: { title: 'Energy Production vs Usage', v: 'solar_p', i: 'discharge_p', colorV: '#f59e0b', colorI: '#f43f5e', vName: 'Solar (W)', iName: 'Load (W)', unitV: 'Watts', unitI: 'Watts' },
     };
     const config = configs[type || 'solar'];
 
     useEffect(() => {
         setLoading(true);
-        const win = range === '15m' ? '10s' : range === '24h' ? '15m' : '1h';
+        const win = range === '15m' ? '10s' : range === '24h' ? '15m' : range === '7d' ? '1h' : '1m';
 
         fetch(`http://localhost:3000/api/history?range=${range}&window=${win}`)
             .then(res => res.json())
             .then(json => {
                 setData(json.map((d: any) => ({
                     ...d,
-                    displayTime: new Date(d.time).toLocaleString([], { hour: '2-digit', minute: '2-digit', day: range.includes('d') ? '2-digit' : undefined })
+                    displayTime: new Date(d.time).toLocaleString([], { 
+                        hour: '2-digit', 
+                        minute: '2-digit', 
+                        day: range.includes('d') ? '2-digit' : undefined,
+                        month: range.includes('d') ? '2-digit' : undefined
+                    })
                 })));
                 setLoading(false);
             })
@@ -62,12 +74,12 @@ const AnalyticsPage = () => {
                             <AreaChart data={data}>
                                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
                                 <XAxis dataKey="displayTime" tick={{fontSize: 10}} minTickGap={30} />
-                                <YAxis yAxisId="left" tick={{fontSize: 10}} label={{ value: 'Volts', angle: -90, position: 'insideLeft' }} />
-                                <YAxis yAxisId="right" orientation="right" tick={{fontSize: 10}} label={{ value: 'Amps', angle: 90, position: 'insideRight' }} />
+                                <YAxis yAxisId="left" tick={{fontSize: 10}} label={{ value: config.unitV || 'Volts', angle: -90, position: 'insideLeft' }} />
+                                <YAxis yAxisId="right" orientation="right" tick={{fontSize: 10}} label={{ value: config.unitI || 'Amps', angle: 90, position: 'insideRight' }} />
                                 <Tooltip />
-                                <Legend />
-                                <Area yAxisId="left" type="monotone" dataKey={config.v} name="Voltage" stroke={config.colorV} fill={config.colorV} fillOpacity={0.1} strokeWidth={3} />
-                                <Area yAxisId="right" type="monotone" dataKey={config.i} name="Current" stroke={config.colorI} fill="transparent" strokeWidth={3} />
+                                <Legend onClick={toggleKey} />
+                                <Area hide={hiddenKeys[config.v]} yAxisId="left" type="monotone" dataKey={config.v} name={config.vName || "Voltage"} stroke={config.colorV} fill={config.colorV} fillOpacity={0} strokeWidth={3} />
+                                <Area hide={hiddenKeys[config.i]} yAxisId="right" type="monotone" dataKey={config.i} name={config.iName || "Current"} stroke={config.colorI} fill="transparent" fillOpacity={0} strokeWidth={3} />
                             </AreaChart>
                         </ResponsiveContainer>
                     </div>

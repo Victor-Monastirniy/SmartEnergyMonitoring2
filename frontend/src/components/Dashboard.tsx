@@ -1,9 +1,10 @@
 import { useNavigate } from 'react-router-dom'; // Додано для навігації
+import { useState } from 'react';
 import {
-    Sun, Battery, Zap, Activity, TrendingUp, Gauge
+    Sun, Battery, Zap, Activity, TrendingUp, Gauge, ArrowBigRightDashIcon
 } from 'lucide-react';
 import {
-    AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
+    AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
 } from 'recharts';
 import {StatCard, ConsumerCard} from "./DashboardCards.tsx"
 import VAGraph from "./VAGraph.tsx";
@@ -11,10 +12,19 @@ import VAGraph from "./VAGraph.tsx";
 
 export const Dashboard = ({ history, status, devices, isMqttConnected }: any) => {
     const navigate = useNavigate();
+    const [hiddenKeys, setHiddenKeys] = useState<Record<string, boolean>>({});
+
+    const toggleKey = (e: any) => {
+        const { dataKey } = e;
+        setHiddenKeys(prev => ({ ...prev, [dataKey]: !prev[dataKey] }));
+    };
+
     return (
         <div className="min-h-screen p-4 md:p-8 max-w-7xl mx-auto space-y-8 w-full bg-slate-50 font-sans">
             <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 w-full">
-                <div><h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">SmartEnergy <span className="text-indigo-600">Pro</span></h1><p className="text-slate-500 text-sm">Real-time system monitoring</p></div>
+                <div>
+                    <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">SmartEnergy <span className="text-indigo-600">Pro</span></h1>
+                    <p className="text-slate-500 text-sm">Real-time system monitoring</p></div>
                 <div className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold ${isMqttConnected ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
                     <div className={`w-2.5 h-2.5 rounded-full ${isMqttConnected ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'}`}></div>
                     {isMqttConnected ? 'Live Data' : 'Offline (Showing History)'}
@@ -29,8 +39,12 @@ export const Dashboard = ({ history, status, devices, isMqttConnected }: any) =>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <div className="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
-                    <h2 className="text-lg font-bold text-slate-800 mb-6">Energy Production vs Usage</h2>
+                <div className="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-slate-100 transition-transform hover:scale-[1.01]">
+                    <div className="flex items-center justify-between mb-4">
+                        <h2 className="text-lg font-bold text-slate-800">Energy Production vs Usage</h2>
+                        <ArrowBigRightDashIcon className="cursor-pointer text-orange-600 self-end border rounded-lg hover:bg-emerald-500 hover:text-slate-800 transition-transform hover:scale-110" size={24} onClick={() => navigate('/analytics/production')}/>
+                    </div>
+
                     <div className="h-[300px] w-full">
                         <ResponsiveContainer width="100%" height="100%">
                             <AreaChart data={history}>
@@ -38,8 +52,9 @@ export const Dashboard = ({ history, status, devices, isMqttConnected }: any) =>
                                 <XAxis dataKey="time" tick={{fill: '#94a3b8', fontSize: 10}} minTickGap={60} />
                                 <YAxis tick={{fill: '#94a3b8', fontSize: 12}} />
                                 <Tooltip contentStyle={{borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)'}} />
-                                <Area isAnimationActive={false} type="monotone" dataKey="solar" stroke="#f59e0b" fillOpacity={0.1} fill="#f59e0b" strokeWidth={3} name="Solar (W)" />
-                                <Area isAnimationActive={false} type="monotone" dataKey="consumption" stroke="#f43f5e" fillOpacity={0.1} fill="#f43f5e" strokeWidth={3} name="Load (W)" />
+                                <Legend verticalAlign="bottom" height={36} iconType="circle" onClick={toggleKey} />
+                                <Area hide={hiddenKeys['solar']} isAnimationActive={false} type="monotone" dataKey="solar" stroke="#f59e0b" fillOpacity={0} fill="#f59e0b" strokeWidth={3} name="Solar (W)" />
+                                <Area hide={hiddenKeys['consumption']} isAnimationActive={false} type="monotone" dataKey="consumption" stroke="#f43f5e" fillOpacity={0} fill="#f43f5e" strokeWidth={3} name="Load (W)" />
                             </AreaChart>
                         </ResponsiveContainer>
                     </div>
@@ -55,15 +70,14 @@ export const Dashboard = ({ history, status, devices, isMqttConnected }: any) =>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {/* Додано обробники кліку для переходів на сторінки аналітики */}
-                <div onClick={() => navigate('/analytics/solar')} className="cursor-pointer transition-transform hover:scale-[1.02]">
-                    <VAGraph title="Solar" icon="☀️" data={history} vKey="solar_v" iKey="solar_i" vColor="#f59e0b" iColor="#10b981" />
+                <div className="transition-transform hover:scale-[1.02]">
+                    <VAGraph title="Solar" icon="☀️" data={history} vKey="solar_v" iKey="solar_i" vColor="#f59e0b" iColor="#10b981" onClickMove={() => navigate('/analytics/solar')} />
                 </div>
-                <div onClick={() => navigate('/analytics/charge')} className="cursor-pointer transition-transform hover:scale-[1.02]">
-                    <VAGraph title="MPPT" icon="🔋" data={history} vKey="charge_v" iKey="charge_i" vColor="#3b82f6" iColor="#8b5cf6" />
+                <div className="transition-transform hover:scale-[1.02]">
+                    <VAGraph title="MPPT" icon="🔋" data={history} vKey="charge_v" iKey="charge_i" vColor="#3b82f6" iColor="#8b5cf6" onClickMove={() => navigate('/analytics/charge')}/>
                 </div>
-                <div onClick={() => navigate('/analytics/discharge')} className="cursor-pointer transition-transform hover:scale-[1.02]">
-                    <VAGraph title="Load" icon="⚡" data={history} vKey="discharge_v" iKey="discharge_i" vColor="#ef4444" iColor="#6366f1" />
+                <div className="transition-transform hover:scale-[1.02]">
+                    <VAGraph title="Load" icon="⚡" data={history} vKey="discharge_v" iKey="discharge_i" vColor="#ef4444" iColor="#6366f1" onClickMove={() => navigate('/analytics/discharge')}/>
                 </div>
             </div>
 

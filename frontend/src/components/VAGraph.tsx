@@ -1,5 +1,6 @@
-import React from 'react';
+import React, {useState} from 'react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
+import {ArrowBigRightDashIcon} from "lucide-react"
 
 interface VAGraphProps {
     title: string;
@@ -9,30 +10,30 @@ interface VAGraphProps {
     vColor: string;
     iColor: string;
     icon: string;
+    onClickMove: () => void;
 }
 
-const VAGraph: React.FC<VAGraphProps> = ({ title, data, vKey, iKey, vColor, iColor, icon }) => {
+const VAGraph: React.FC<VAGraphProps> = ({ title, data, vKey, iKey, vColor, iColor, icon, onClickMove }) => {
+    const [hiddenKeys, setHiddenKeys] = useState<Record<string, boolean>>({});
+
+    const toggleKey = (e: any) => {
+        const { dataKey } = e;
+        setHiddenKeys(prev => ({ ...prev, [dataKey]: !prev[dataKey] }));
+    };
+
     return (
         <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 w-full flex flex-col items-center">
-            <div className="flex items-center gap-2 mb-6 w-full justify-start">
-                <span className="text-xl">{icon}</span>
-                <h3 className="text-xl font-bold text-slate-800">{title}: V & A</h3>
+            <div className="flex items-center gap-2 mb-6 w-full justify-between">
+                <div className="flex items-center gap-2 justify-start">
+                    <span className="text-xl">{icon}</span>
+                    <h3 className="text-xl font-bold text-slate-800">{title}: V & A</h3>
+                </div>
+                <ArrowBigRightDashIcon className="cursor-pointer text-indigo-500 self-end border rounded-lg hover:bg-blue-100 hover:text-rose-700 transition-transform hover:scale-110" size={24} onClick={onClickMove}/>
             </div>
 
             <div className="h-[250px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                    {/* Додано відступи для правильного відображення обох осей */}
                     <AreaChart data={data} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
-                        <defs>
-                            <linearGradient id={`colorV-${vKey}`} x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="5%" stopColor={vColor} stopOpacity={0.3}/>
-                                <stop offset="95%" stopColor={vColor} stopOpacity={0}/>
-                            </linearGradient>
-                            <linearGradient id={`colorI-${iKey}`} x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="5%" stopColor={iColor} stopOpacity={0.3}/>
-                                <stop offset="95%" stopColor={iColor} stopOpacity={0}/>
-                            </linearGradient>
-                        </defs>
                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
                         <XAxis
                             dataKey="time"
@@ -42,21 +43,10 @@ const VAGraph: React.FC<VAGraphProps> = ({ title, data, vKey, iKey, vColor, iCol
                             minTickGap={30}
                         />
 
-                        {/* Ліва вісь для Напруги (V) — адаптивна */}
+                        {/* Права вісь для Струму (A) — адаптивна */}
                         <YAxis
                             yAxisId="right"
                             orientation="right"
-                            axisLine={false}
-                            tickLine={false}
-                            tick={{fill: vColor, fontSize: 12, fontWeight: 'bold'}}
-                            domain={['auto', 'auto']} // Автоматичний масштаб навколо значень
-                            width={35}
-                        />
-
-                        {/* Права вісь для Струму (A) — адаптивна */}
-                        <YAxis
-                            yAxisId="left"
-                            orientation="left"
                             axisLine={false}
                             tickLine={false}
                             tick={{fill: iColor, fontSize: 12, fontWeight: 'bold'}}
@@ -64,31 +54,45 @@ const VAGraph: React.FC<VAGraphProps> = ({ title, data, vKey, iKey, vColor, iCol
                             width={35}
                         />
 
+
+                        {/* Ліва вісь для Напруги (V) — адаптивна */}
+                        <YAxis
+                            yAxisId="left"
+                            orientation="left"
+                            axisLine={false}
+                            tickLine={false}
+                            tick={{fill: vColor, fontSize: 12, fontWeight: 'bold'}}
+                            domain={['auto', 'auto']} // Автоматичний масштаб навколо значень
+                            width={35}
+                        />
+
                         <Tooltip
                             contentStyle={{ borderRadius: '15px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
                         />
-                        <Legend verticalAlign="bottom" height={36} iconType="circle"/>
+                        <Legend verticalAlign="bottom" height={36} iconType="circle" onClick={toggleKey} />
 
                         <Area
+                            hide={hiddenKeys[vKey]}
                             yAxisId="left" // Прив'язка до лівої осі
                             type="monotone"
                             dataKey={vKey}
                             name="Voltage (V)"
                             stroke={vColor}
                             strokeWidth={3}
-                            fillOpacity={1}
-                            fill={`url(#colorV-${vKey})`}
+                            fillOpacity={0}
+                            fill={vColor}
                             animationDuration={300}
                         />
                         <Area
+                            hide={hiddenKeys[iKey]}
                             yAxisId="right" // Прив'язка до правої осі[cite: 4]
                             type="monotone"
                             dataKey={iKey}
                             name="Current (A)"
                             stroke={iColor}
                             strokeWidth={3}
-                            fillOpacity={1}
-                            fill={`url(#colorI-${iKey})`}
+                            fillOpacity={0}
+                            fill={iColor}
                             animationDuration={300}
                         />
                     </AreaChart>
