@@ -23,17 +23,34 @@ const queryApi = influxDB.getQueryApi(INFLUX_ORG!);
 app.get('/api/history', async (req, res) => {
     try {
         const range = (req.query.range as string) || '1h';
-        const window = (req.query.window as string) || '1m';
+        const window = req.query.window as string;
+        const limit = req.query.limit ? parseInt(req.query.limit as string) : null;
 
-        // Flux query to get all fields and pivot them
-        const query = `
-            from(bucket: "${INFLUX_BUCKET}")
-                |> range(start: -${range})
-                |> filter(fn: (r) => r["_measurement"] == "sensor-data")
-                |> aggregateWindow(every: ${window}, fn: mean, createEmpty: false)
-                |> pivot(rowKey:["_time"], columnKey: ["_field"], valueColumn: "_value")
-                |> sort(columns: ["_time"])
-        `;
+        let query = '';
+        if (limit) {
+            query = `
+                from(bucket: "${INFLUX_BUCKET}")
+                    |> range(start: 0)
+                    |> filter(fn: (r) => r["_measurement"] == "sensor-data")
+                    |> pivot(rowKey:["_time"], columnKey: ["_field"], valueColumn: "_value")
+                    |> drop(columns: ["_start", "_stop", "_measurement", "deviceId"])
+                    |> sort(columns: ["_time"], desc: true)
+                    |> limit(n: ${limit})
+                    |> sort(columns: ["_time"], desc: false)
+            `;
+        } else {
+            const startRange = range === 'all' ? '0' : `-${range}`;
+            const windowClause = window ? `|> aggregateWindow(every: ${window}, fn: mean, createEmpty: false)` : '';
+            query = `
+                from(bucket: "${INFLUX_BUCKET}")
+                    |> range(start: ${startRange})
+                    |> filter(fn: (r) => r["_measurement"] == "sensor-data")
+                    ${windowClause}
+                    |> pivot(rowKey:["_time"], columnKey: ["_field"], valueColumn: "_value")
+                    |> drop(columns: ["_start", "_stop", "_measurement", "deviceId"])
+                    |> sort(columns: ["_time"])
+            `;
+        }
 
         const result: any[] = [];
         queryApi.queryRows(query, {
@@ -47,7 +64,7 @@ app.get('/api/history', async (req, res) => {
             complete() {
                 // Rename _time to time for frontend compatibility
                 const formatted = result.map(r => {
-                    const { _time, _start, _stop, _measurement, deviceId, ...rest } = r;
+                    const { _time, ...rest } = r;
                     return {
                         time: _time,
                         ...rest

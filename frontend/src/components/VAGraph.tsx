@@ -49,7 +49,7 @@ const VAGraph: React.FC<VAGraphProps> = ({ title, data, vKey, iKey, vColor, iCol
                             orientation="right"
                             axisLine={false}
                             tickLine={false}
-                            tick={{fill: iColor, fontSize: 12, fontWeight: 'bold'}}
+                            tick={{fill: iColor, fontSize: 10, fontWeight: 'bold'}}
                             domain={['auto', 'auto']} // Автоматичний масштаб навколо значень
                             width={35}
                         />
@@ -61,7 +61,7 @@ const VAGraph: React.FC<VAGraphProps> = ({ title, data, vKey, iKey, vColor, iCol
                             orientation="left"
                             axisLine={false}
                             tickLine={false}
-                            tick={{fill: vColor, fontSize: 12, fontWeight: 'bold'}}
+                            tick={{fill: vColor, fontSize: 10, fontWeight: 'bold'}}
                             domain={['auto', 'auto']} // Автоматичний масштаб навколо значень
                             width={35}
                         />
@@ -80,20 +80,20 @@ const VAGraph: React.FC<VAGraphProps> = ({ title, data, vKey, iKey, vColor, iCol
                             stroke={vColor}
                             strokeWidth={3}
                             fillOpacity={0}
-                            fill={vColor}
-                            animationDuration={300}
+                            fill="none"
+                            animationDuration={500}
                         />
                         <Area
                             hide={hiddenKeys[iKey]}
-                            yAxisId="right" // Прив'язка до правої осі[cite: 4]
+                            yAxisId="right" // Прив'язка до правої осі
                             type="monotone"
                             dataKey={iKey}
                             name="Current (A)"
                             stroke={iColor}
                             strokeWidth={3}
                             fillOpacity={0}
-                            fill={iColor}
-                            animationDuration={300}
+                            fill="none"
+                            animationDuration={500}
                         />
                     </AreaChart>
                 </ResponsiveContainer>
