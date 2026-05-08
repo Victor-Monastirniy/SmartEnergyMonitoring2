@@ -1,81 +1,76 @@
 // @ts-ignore
 import * as fs from 'fs';
 
-interface SensorData {
-    time: Date;
-    batteryCharge: number;
-    solarPower: number;
-    deviceId: string;
-}
-
 /**
- * Генерує значення сонячної генерації залежно від години.
- * Повертає 0 вночі та синусоїдальне значення вдень.
+ * Генерує сонячну генерацію (0 вночі, синусоїда вдень)
  */
 function getSolarPower(date: Date): number {
     const hour = date.getHours() + date.getMinutes() / 60;
-    const sunrise = 6;
-    const sunset = 20;
-
-    if (hour < sunrise || hour > sunset) {
-        return 0;
-    }
-
-    // Розрахунок потужності як синусоїди з піком у 500 Вт
+    if (hour < 6 || hour > 20) return 0;
     const maxPower = 500;
-    const peak = (sunrise + sunset) / 2;
-    const range = sunset - sunrise;
-
-    // sin від 0 до PI
-    const power = maxPower * Math.sin((Math.PI * (hour - sunrise)) / range);
-    return Math.max(0, power + (Math.random() * 20 - 10)); // Додаємо трохи шуму
+    return maxPower * Math.sin((Math.PI * (hour - 6)) / 14) + (Math.random() * 10);
 }
 
-function generateInfluxCSV(startTime: Date, endTime: Date, intervalSeconds: number) {
+function generateFullInfluxCSV(startTime: Date, endTime: Date, intervalSeconds: number) {
     const deviceId = "esp32";
     const measurement = "sensor-data";
 
-    // Заголовки
-    let csvContent = `#group,false,false,true,true,false,false,true,true,true\n`;
-    csvContent += `#datatype,string,long,dateTime:RFC3339,dateTime:RFC3339,dateTime:RFC3339,double,string,string,string\n`;
-    csvContent += `#default,mean,,,,,,,,\n`;
-    csvContent += `,result,table,_start,_stop,_time,_value,_field,_measurement,deviceId\n`;
+    // Заголовки з твого файлу
+    let csv = `#group,false,false,true,true,false,false,true,true,true\n`;
+    csv += `#datatype,string,long,dateTime:RFC3339,dateTime:RFC3339,dateTime:RFC3339,double,string,string,string\n`;
+    csv += `#default,mean,,,,,,,,\n`;
+    csv += `,result,table,_start,_stop,_time,_value,_field,_measurement,deviceId\n`;
 
-    const startIso = startTime.toISOString();
-    const stopIso = endTime.toISOString();
-
-    let currentTime = new Date(startTime);
-    let currentBattery = 85.0; // Початковий заряд
+    const sIso = startTime.toISOString();
+    const eIso = endTime.toISOString();
+    let curr = new Date(startTime);
+    let battery = 85.0;
 
     const rows: string[] = [];
 
-    while (currentTime <= endTime) {
-        const timeIso = currentTime.toISOString();
-        const solarP = getSolarPower(currentTime);
+    while (curr <= endTime) {
+        const t = curr.toISOString();
+        const solarP = getSolarPower(curr);
 
-        // Проста логіка батареї: якщо є сонце - заряджається, якщо ні - розряджається
-        if (solarP > 100) {
-            currentBattery = Math.min(100, currentBattery + 0.05);
-        } else {
-            currentBattery = Math.max(0, currentBattery - 0.02);
-        }
+        // Логіка заряду/розряду
+        battery = solarP > 100 ? Math.min(100, battery + 0.01) : Math.max(10, battery - 0.01);
 
-        // Рядок для battery_charge (таблиця 0)
-        rows.push(`,,0,${startIso},${stopIso},${timeIso},${currentBattery.toFixed(14)},battery_charge,${measurement},${deviceId}`);
+        // Список полів з твого CSV
+        const fields = [
+            { id: 0,  f: "battery_charge", v: battery },
+            { id: 1,  f: "charge_i",       v: solarP > 0 ? 5.0 + Math.random() : 0 },
+            { id: 2,  f: "charge_p",       v: solarP * 0.9 },
+            { id: 3,  f: "charge_v",       v: 27.5 + Math.random() * 0.5 },
+            { id: 4,  f: "dev1_i",         v: 0.7 + Math.random() * 0.2 },
+            { id: 5,  f: "dev1_p",         v: 160 + Math.random() * 20 },
+            { id: 6,  f: "dev1_v",         v: 230 },
+            { id: 7,  f: "dev2_i",         v: 1.5 + Math.random() * 0.3 },
+            { id: 8,  f: "dev2_p",         v: 350 + Math.random() * 40 },
+            { id: 9,  f: "dev2_v",         v: 230 },
+            { id: 10, f: "dev3_i",         v: 1.8 + Math.random() * 0.4 },
+            { id: 11, f: "dev3_p",         v: 10 + Math.random() * 2 },
+            { id: 12, f: "dev3_v",         v: 5 },
+            { id: 13, f: "discharge_i",    v: 10.5 + Math.random() },
+            { id: 14, f: "discharge_p",    v: 280 + Math.random() * 30 },
+            { id: 15, f: "discharge_v",    v: 26.8 + Math.random() },
+            { id: 16, f: "solar_i",        v: solarP / 30 },
+            { id: 17, f: "solar_p",        v: solarP },
+            { id: 18, f: "solar_v",        v: solarP > 0 ? 35 + Math.random() * 5 : 0 }
+        ];
 
-        // Рядок для solar_p (таблиця 17, як у твоєму прикладі)
-        rows.push(`,,17,${startIso},${stopIso},${timeIso},${solarP.toFixed(14)},solar_p,${measurement},${deviceId}`);
+        fields.forEach(field => {
+            rows.push(`,,${field.id},${sIso},${eIso},${t},${field.v.toFixed(14)},${field.f},${measurement},${deviceId}`);
+        });
 
-        currentTime = new Date(currentTime.getTime() + intervalSeconds * 1000);
+        curr = new Date(curr.getTime() + intervalSeconds * 1000);
     }
 
-    csvContent += rows.join('\n');
-    fs.writeFileSync('./data_simulated/generated_query.csv', csvContent);
-    console.log('Файл generated_query.csv успішно створено!');
+    csv += rows.join('\n');
+    fs.writeFileSync('./data_simulated/generated_query.csv', csv);
+    console.log(`Створено файл з ${rows.length} записами.`);
 }
 
-// Налаштування періоду: наприклад, за останні 24 години
-const now = new Date();
-const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
-
-generateInfluxCSV(yesterday, now, 10); // Інтервал 10 секунд
+// Генерація за останню добу з кроком 10 секунд
+const end = new Date();
+const start = new Date(end.getTime() - 24 * 60 * 60 * 1000);
+generateFullInfluxCSV(start, end, 10);

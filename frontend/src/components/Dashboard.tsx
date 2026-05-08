@@ -74,12 +74,12 @@ export const Dashboard = ({history, status, devices, isMqttConnected}: any) => {
                                     boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)'
                                 }}/>
                                 <Legend verticalAlign="bottom" height={36} iconType="circle" onClick={toggleKey}/>
-                                <Area hide={hiddenKeys['solar']} isAnimationActive={false} type="monotone"
-                                      dataKey="solar" stroke="#f59e0b" fillOpacity={0} fill="#f59e0b" strokeWidth={3}
-                                      name="Solar (W)"/>
                                 <Area hide={hiddenKeys['consumption']} isAnimationActive={false} type="monotone"
                                       dataKey="consumption" stroke="#f43f5e" fillOpacity={0} fill="#f43f5e"
                                       strokeWidth={3} name="Load (W)"/>
+                                <Area hide={hiddenKeys['solar']} isAnimationActive={false} type="monotone"
+                                      dataKey="solar" stroke="#f59e0b" fillOpacity={0} fill="#f59e0b" strokeWidth={3}
+                                      name="Solar (W)"/>
                             </AreaChart>
                         </ResponsiveContainer>
                     </div>

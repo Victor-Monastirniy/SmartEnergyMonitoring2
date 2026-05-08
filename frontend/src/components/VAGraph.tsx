@@ -15,7 +15,11 @@ interface VAGraphProps {
 
 const VAGraph: React.FC<VAGraphProps> = ({ title, data, vKey, iKey, vColor, iColor, icon, onClickMove }) => {
     const [hiddenKeys, setHiddenKeys] = useState<Record<string, boolean>>({});
-
+    data = data.map(d => ({
+        ...d,
+        [vKey]: d[vKey] ?? 0,
+        [iKey]: d[iKey] ?? 0
+    }));
     const toggleKey = (e: any) => {
         const { dataKey } = e;
         setHiddenKeys(prev => ({ ...prev, [dataKey]: !prev[dataKey] }));
@@ -81,6 +85,7 @@ const VAGraph: React.FC<VAGraphProps> = ({ title, data, vKey, iKey, vColor, iCol
                             strokeWidth={3}
                             fillOpacity={0}
                             fill="none"
+                            connectNulls={true}
                             animationDuration={500}
                         />
                         <Area
@@ -93,6 +98,7 @@ const VAGraph: React.FC<VAGraphProps> = ({ title, data, vKey, iKey, vColor, iCol
                             strokeWidth={3}
                             fillOpacity={0}
                             fill="none"
+                            connectNulls={true}
                             animationDuration={500}
                         />
                     </AreaChart>
