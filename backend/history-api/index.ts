@@ -21,24 +21,28 @@ const influxDB = new InfluxDB({ url: INFLUX_URL!, token: INFLUX_TOKEN! });
 const queryApi = influxDB.getQueryApi(INFLUX_ORG!);
 
 app.get('/api/history', async (req, res) => {
+    console.log(`Incoming request: ${req.url}`);
     try {
         const range = (req.query.range as string) || '1h';
         const window = req.query.window as string;
-        const limit = req.query.limit ? parseInt(req.query.limit as string) : null;
+        const start = req.query.start as string;
+        const end = req.query.end as string;
 
         let query = '';
-        if (limit) {
+        if (start && end) {
+            console.log("START&END category")
+            const windowClause = window ? `|> aggregateWindow(every: ${window}, fn: mean, createEmpty: false)` : '';
             query = `
                 from(bucket: "${INFLUX_BUCKET}")
-                    |> range(start: 0)
+                    |> range(start: time(v: "${start}"), stop: time(v: "${end}"))
                     |> filter(fn: (r) => r["_measurement"] == "sensor-data")
+                    ${windowClause}
                     |> pivot(rowKey:["_time"], columnKey: ["_field"], valueColumn: "_value")
                     |> drop(columns: ["_start", "_stop", "_measurement", "deviceId"])
-                    |> sort(columns: ["_time"], desc: true)
-                    |> limit(n: ${limit})
-                    |> sort(columns: ["_time"], desc: false)
+                    |> sort(columns: ["_time"])
             `;
         } else {
+            console.log("ELSE category")
             const startRange = range === 'all' ? '0' : `-${range}`;
             const windowClause = window ? `|> aggregateWindow(every: ${window}, fn: mean, createEmpty: false)` : '';
             query = `
@@ -53,13 +57,18 @@ app.get('/api/history', async (req, res) => {
         }
 
         const result: any[] = [];
+        let isResponded = false;
+
         queryApi.queryRows(query, {
             next(row, tableMeta) {
                 result.push(tableMeta.toObject(row));
             },
             error(error) {
-                console.error(error);
-                res.status(500).json({ error: 'Query failed' });
+                console.error("Query error:", error);
+                if (!isResponded) {
+                    isResponded = true;
+                    res.status(500).json({ error: 'Query failed', details: error.message });
+                }
             },
             complete() {
                 // Rename _time to time for frontend compatibility
@@ -70,11 +79,15 @@ app.get('/api/history', async (req, res) => {
                         ...rest
                     };
                 });
-                res.json(formatted);
+                if (!isResponded) {
+                    isResponded = true;
+                    res.json(formatted);
+                }
             },
         });
-    } catch (error) {
-        res.status(500).json({ error: 'Internal server error' });
+    } catch (error: any) {
+        console.error("Internal error:", error);
+        res.status(500).json({ error: 'Internal server error', details: error.message });
     }
 });
 

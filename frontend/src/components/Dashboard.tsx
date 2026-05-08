@@ -1,7 +1,8 @@
 import { useNavigate } from 'react-router-dom'; // Додано для навігації
 import { useState } from 'react';
 import {
-    Sun, Battery, Zap, Activity, TrendingUp, Gauge, ArrowBigRightDashIcon
+    Sun, Battery, Zap, Activity, TrendingUp, Gauge, ArrowBigRightDashIcon,
+    BarChart2
 } from 'lucide-react';
 import {
     AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
@@ -33,6 +34,13 @@ export const Dashboard = ({history, status, devices, isMqttConnected}: any) => {
                         className={`w-2.5 h-2.5 rounded-full ${isMqttConnected ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'}`}></div>
                     {isMqttConnected ? 'Live Data' : 'Offline (Showing History)'}
                 </div>
+                <button
+                    onClick={() => navigate('/comparison')}
+                    className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-xl text-sm font-bold shadow-lg shadow-indigo-100 hover:bg-indigo-700 transition-all active:scale-95"
+                >
+                    <BarChart2 size={18} />
+                    Comparison
+                </button>
             </header>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">

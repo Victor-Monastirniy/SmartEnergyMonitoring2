@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import type {HistoryPoint, SystemStatus, ConsumerDevice} from './types';
 import AnalyticsPage from "./components/AnalyticsPage.tsx"; // Імпорт вашої сторінки аналітики
+import ComparisonPage from "./components/ComparisonPage.tsx";
 import { Dashboard } from './components/Dashboard.tsx';
 
 let globalMqttClient: mqtt.MqttClient | null = null;
@@ -156,6 +157,7 @@ const App = () => {
             />
           } />
           <Route path="/analytics/:type" element={<AnalyticsPage />} />
+          <Route path="/comparison" element={<ComparisonPage />} />
         </Routes>
       </BrowserRouter>
   );

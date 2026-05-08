@@ -9,6 +9,7 @@ const AnalyticsPage = () => {
     const [data, setData] = useState([]);
     const [range, setRange] = useState('1h');
     const [loading, setLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
     const [hiddenKeys, setHiddenKeys] = useState<Record<string, boolean>>({});
 
     const toggleKey = (e: any) => {
@@ -26,6 +27,7 @@ const AnalyticsPage = () => {
 
     useEffect(() => {
         setLoading(true);
+        setError(null);
         let url = '';
         if (range === 'last30') {
             url = `http://localhost:3000/api/history?limit=30`;
@@ -40,7 +42,10 @@ const AnalyticsPage = () => {
         }
 
         fetch(url)
-            .then(res => res.json())
+            .then(res => {
+                if (!res.ok) throw new Error('Failed to fetch data');
+                return res.json();
+            })
             .then(json => {
                 setData(json.map((d: any) => {
                     const date = new Date(d.time);
@@ -51,13 +56,17 @@ const AnalyticsPage = () => {
                             minute: '2-digit', 
                             second: (range === '5m' || range === '15m' || range === 'last30') ? '2-digit' : undefined,
                             day: (range.includes('d')) ? '2-digit' : undefined,
-                            month: (range.includes('d')) ? '2-digit' : undefined
+                            month: (range.includes('d')) ? '2-digit' : undefined,
                         })
                     };
                 }));
                 setLoading(false);
             })
-            .catch(() => setLoading(false));
+            .catch((err) => {
+                console.error(err);
+                setError(err.message || 'An error occurred while fetching data');
+                setLoading(false);
+            });
     }, [range, type]);
 
     return (
@@ -92,6 +101,21 @@ const AnalyticsPage = () => {
                                 <RefreshCw className="animate-spin text-indigo-600" size={32} />
                             </div>
                         )}
+
+                        {error && (
+                            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center text-red-500 bg-white/80 backdrop-blur-sm rounded-xl">
+                                <p className="font-bold text-lg mb-2">Error loading data</p>
+                                <p className="text-sm">{error}</p>
+                            </div>
+                        )}
+
+                        {!loading && !error && data.length === 0 && (
+                            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center text-slate-400 bg-white rounded-xl">
+                                <p className="font-bold text-lg">No data available</p>
+                                <p className="text-sm">Try changing the time range</p>
+                            </div>
+                        )}
+
                         <ResponsiveContainer width="100%" height="100%">
                             <AreaChart data={data} accessibilityLayer>
                                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
