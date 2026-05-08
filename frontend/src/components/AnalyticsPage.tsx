@@ -41,13 +41,15 @@ const AnalyticsPage = () => {
             url = `http://localhost:3000/api/history?range=${range}&window=${win}`;
         }
 
+        const MAX_ANALYTICS_POINTS = 100;
+
         fetch(url)
             .then(res => {
                 if (!res.ok) throw new Error('Failed to fetch data');
                 return res.json();
             })
             .then(json => {
-                setData(json.map((d: any) => {
+                const processedData = json.map((d: any) => {
                     const date = new Date(d.time);
                     return {
                         ...d,
@@ -59,7 +61,11 @@ const AnalyticsPage = () => {
                             month: (range.includes('d')) ? '2-digit' : undefined,
                         })
                     };
-                }));
+                });
+                
+                // If it's a short range (5m, 15m) or fixed limit (last30), we might want to keep it readable
+                // if there's somehow a lot of data. For longer ranges, the window already downsamples.
+                setData(processedData.slice(-MAX_ANALYTICS_POINTS));
                 setLoading(false);
             })
             .catch((err) => {

@@ -13,6 +13,8 @@ let globalMqttClient: mqtt.MqttClient | null = null;
 
 
 
+const MAX_CHART_POINTS = 50;
+
 const App = () => {
   const [history, setHistory] = useState<HistoryPoint[]>([]);
   const [isMqttConnected, setIsMqttConnected] = useState(false);
@@ -54,7 +56,8 @@ const App = () => {
              charge_i: d.charge_i || 0,
              discharge_v: d.discharge_v || 0,
              discharge_i: d.discharge_i || 0,
-           })).sort((a: any, b: any) => a.timestamp - b.timestamp);
+           })).sort((a: any, b: any) => a.timestamp - b.timestamp)
+              .slice(-MAX_CHART_POINTS);
   
            setHistory(historyData);
          })
@@ -117,7 +120,7 @@ const App = () => {
               discharge_v: payload.discharge?.v || 0,
               discharge_i: payload.discharge?.i || 0
             };
-            return [...prev, newPoint].sort((a, b) => a.timestamp - b.timestamp).slice(-50);
+            return [...prev, newPoint].sort((a, b) => a.timestamp - b.timestamp).slice(-MAX_CHART_POINTS);
           });
 
           if (payload.devices) {
