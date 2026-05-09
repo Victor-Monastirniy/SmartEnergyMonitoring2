@@ -36,9 +36,11 @@ const AnalyticsPage = () => {
                         range === '15m' ? '30s' :
                         range === '1h' ? '2m' :
                         range === '24h' ? '45m' :
-                        range === '7d' ? '5h' :
+                        range === '7d' ? '6h' :
                         range === '30d' ? '1d' : '1m';
             url = `http://localhost:3000/api/history?range=${range}&window=${win}`;
+            if (range === "30d")
+                url += "&offset=10h";
         }
 
         const MAX_ANALYTICS_POINTS = 100;
@@ -58,7 +60,7 @@ const AnalyticsPage = () => {
                             minute: '2-digit', 
                             second: (range === '5m' || range === '15m' || range === 'last30') ? '2-digit' : undefined,
                             day: (range.includes('d')) ? '2-digit' : undefined,
-                            month: (range.includes('d')) ? '2-digit' : undefined,
+                            month: (range.includes('d')) ? '2-digit' : undefined
                         })
                     };
                 });

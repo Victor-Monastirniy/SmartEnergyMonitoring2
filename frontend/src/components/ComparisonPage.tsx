@@ -57,8 +57,9 @@ const ComparisonPage = () => {
         else if (durationMs <= 365 * 24 * 60 * 60 * 1000) window = '10d';
         else window = "1mo"
 
-        const url = `http://localhost:3000/api/history?start=${encodeURIComponent(startIso)}&end=${encodeURIComponent(endIso)}&window=${window}`;
-
+        let url = `http://localhost:3000/api/history?start=${encodeURIComponent(startIso)}&end=${encodeURIComponent(endIso)}&window=${window}`;
+        if(durationMs >= 24 * 60 * 60 * 1000)
+            url += "&offset=10h"
         const MAX_COMPARISON_POINTS = 150;
 
         fetch(url)

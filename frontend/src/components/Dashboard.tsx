@@ -24,23 +24,27 @@ export const Dashboard = ({history, status, devices, isMqttConnected}: any) => {
     return (
         <div className="min-h-screen p-4 md:p-8 max-w-7xl mx-auto space-y-8 w-full bg-slate-50 font-sans">
             <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 w-full">
-                <div>
-                    <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">SmartEnergy <span
-                        className="text-indigo-600">Pro</span></h1>
-                    <p className="text-slate-500 text-sm">Real-time system monitoring</p></div>
+                <div className="flex items-center gap-4">
+                    <div>
+                        <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">SmartEnergy <span
+                            className="text-indigo-600">Pro</span></h1>
+                        <p className="text-slate-500 text-sm">Real-time system monitoring</p>
+                    </div>
+
+                    <button
+                        onClick={() => navigate('/comparison')}
+                        className="flex items-center gap-2 px-4 py-2 bg-blue-500 text-white rounded-xl text-sm font-bold shadow-lg
+                        shadow-indigo-100 hover:bg-indigo-600 transition-all active:scale-95 cursor-pointer">
+                        <BarChart2 size={18} />
+                        Comparison
+                    </button>
+                </div>
                 <div
                     className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold ${isMqttConnected ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
                     <div
                         className={`w-2.5 h-2.5 rounded-full ${isMqttConnected ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'}`}></div>
                     {isMqttConnected ? 'Live Data' : 'Offline (Showing History)'}
                 </div>
-                <button
-                    onClick={() => navigate('/comparison')}
-                    className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-xl text-sm font-bold shadow-lg shadow-indigo-100 hover:bg-indigo-700 transition-all active:scale-95"
-                >
-                    <BarChart2 size={18} />
-                    Comparison
-                </button>
             </header>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">

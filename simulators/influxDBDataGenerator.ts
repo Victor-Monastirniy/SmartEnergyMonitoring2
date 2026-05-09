@@ -66,7 +66,7 @@ function generateFullInfluxCSV(startTime: Date, endTime: Date, intervalSeconds: 
     }
 
     csv += rows.join('\n');
-    fs.writeFileSync('./data_simulated/generated_query.csv', csv);
+    fs.writeFileSync('./data_simulated/generated_query_04_2026.csv', csv);
     console.log(`Створено файл з ${rows.length} записами.`);
 }
 

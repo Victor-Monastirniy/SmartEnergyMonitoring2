@@ -25,13 +25,14 @@ app.get('/api/history', async (req, res) => {
     try {
         const range = (req.query.range as string) || '1h';
         const window = req.query.window as string;
+        const offset = req.query.offset as string;
         const start = req.query.start as string;
         const end = req.query.end as string;
 
         let query = '';
         if (start && end) {
             console.log("START&END category")
-            const windowClause = window ? `|> aggregateWindow(every: ${window}, fn: mean, createEmpty: false)` : '';
+            const windowClause = window ? `|> aggregateWindow(every: ${window}, fn: mean, createEmpty: false ${offset ? ", offset: "+ offset:""})` : '';
             query = `
                 from(bucket: "${INFLUX_BUCKET}")
                     |> range(start: time(v: "${start}"), stop: time(v: "${end}"))
@@ -44,7 +45,7 @@ app.get('/api/history', async (req, res) => {
         } else {
             console.log("ELSE category")
             const startRange = range === 'all' ? '0' : `-${range}`;
-            const windowClause = window ? `|> aggregateWindow(every: ${window}, fn: mean, createEmpty: false)` : '';
+            const windowClause = window ? `|> aggregateWindow(every: ${window}, fn: mean, createEmpty: false ${offset ? ", offset: "+ offset:""})` : '';
             query = `
                 from(bucket: "${INFLUX_BUCKET}")
                     |> range(start: ${startRange})
