@@ -34,9 +34,9 @@ const App = () => {
   });
 
   const [devices, setDevices] = useState<ConsumerDevice[]>([
-    { id: 'dev1', name: 'Device 1', consumption: 0, voltage: 0, current: 0, icon: Cpu, color: 'text-indigo-500' },
-    { id: 'dev2', name: 'Device 2', consumption: 0, voltage: 0, current: 0, icon: Refrigerator, color: 'text-amber-500' },
-    { id: 'dev3', name: 'Device 3', consumption: 0, voltage: 0, current: 0, icon: Smartphone, color: 'text-emerald-500' },
+    { id: 'dev1', name: 'Прилад 1', consumption: 0, voltage: 0, current: 0, icon: Cpu, color: 'text-indigo-500' },
+    { id: 'dev2', name: 'Прилад 2', consumption: 0, voltage: 0, current: 0, icon: Refrigerator, color: 'text-amber-500' },
+    { id: 'dev3', name: 'Прилад 3', consumption: 0, voltage: 0, current: 0, icon: Smartphone, color: 'text-emerald-500' },
   ]);
 
   const formatTime = (date: Date) => date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -63,6 +63,7 @@ const App = () => {
          })
          .catch(err => console.error("History load failed", err));
 
+     // Підключення до MQTT сервера
     if (!globalMqttClient) {
       globalMqttClient = mqtt.connect('ws://localhost:9001', {
         clientId: 'smart_ui_' + Math.random().toString(16).substring(2, 8),
@@ -70,7 +71,7 @@ const App = () => {
     }
 
     const client = globalMqttClient;
-    client.on('connect', () => client.subscribe(['sensor/data']));
+    client.on('connect', () => client.subscribe(['sensor/data'])); // підписка на тему "sensor/data"
 
     const handleMessage = (topic: string, message: Buffer) => {
       try {
@@ -84,8 +85,7 @@ const App = () => {
           }
           if (payload.status === 'online') {
             setIsMqttConnected(true);
-          } else if (payload.status === undefined) {
-             // Fallback for messages that don't have a status but are data
+          } else if (payload.status === undefined) { // Обробник для повідомлень, які містять дані, але не мають статусу
              setIsMqttConnected(true);
           }
           lastDataTime.current = Date.now();

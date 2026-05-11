@@ -30,7 +30,7 @@ const VAGraph: React.FC<VAGraphProps> = ({ title, data, vKey, iKey, vColor, iCol
             <div className="flex items-center gap-2 mb-6 w-full justify-between">
                 <div className="flex items-center gap-2 justify-start">
                     <span className="text-xl">{icon}</span>
-                    <h3 className="text-xl font-bold text-slate-800">{title}: V & A</h3>
+                    <h3 className="text-xl font-bold text-slate-800">{title}: В & A</h3>
                 </div>
                 <ArrowBigRightDashIcon className="cursor-pointer text-indigo-500 self-end border rounded-lg hover:bg-blue-100 hover:text-rose-700 transition-transform hover:scale-110" size={24} onClick={onClickMove}/>
             </div>
@@ -66,7 +66,7 @@ const VAGraph: React.FC<VAGraphProps> = ({ title, data, vKey, iKey, vColor, iCol
                             axisLine={false}
                             tickLine={false}
                             tick={{fill: vColor, fontSize: 10, fontWeight: 'bold'}}
-                            domain={['auto', 'auto']} // Автоматичний масштаб навколо значень
+                            domain={['auto', 'auto']}
                             width={35}
                         />
 
@@ -80,7 +80,7 @@ const VAGraph: React.FC<VAGraphProps> = ({ title, data, vKey, iKey, vColor, iCol
                             yAxisId="left" // Прив'язка до лівої осі
                             type="monotone"
                             dataKey={vKey}
-                            name="Voltage (V)"
+                            name="Напруга (В)"
                             stroke={vColor}
                             strokeWidth={3}
                             fillOpacity={0}
@@ -93,7 +93,7 @@ const VAGraph: React.FC<VAGraphProps> = ({ title, data, vKey, iKey, vColor, iCol
                             yAxisId="right" // Прив'язка до правої осі
                             type="monotone"
                             dataKey={iKey}
-                            name="Current (A)"
+                            name="Струм (А)"
                             stroke={iColor}
                             strokeWidth={3}
                             fillOpacity={0}

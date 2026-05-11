@@ -9,7 +9,7 @@ const ComparisonPage = () => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     
-    // Default range: last 24 hours
+    // Стандартний діапазон - останні 24 год
     const now = new Date();
     const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
     
@@ -21,14 +21,27 @@ const ComparisonPage = () => {
     const isInvalidRange = new Date(startTime) > new Date(endTime);
 
     const availableParams = [
-        { id: 'solar_p', name: 'Solar Power (W)', color: '#f59e0b' },
-        { id: 'discharge_p', name: 'Load Power (W)', color: '#f43f5e' },
-        { id: 'solar_v', name: 'Solar Voltage (V)', color: '#10b981' },
-        { id: 'solar_i', name: 'Solar Current (A)', color: '#3b82f6' },
-        { id: 'charge_v', name: 'Battery Voltage (V)', color: '#8b5cf6' },
-        { id: 'charge_i', name: 'Charge Current (A)', color: '#6366f1' },
-        { id: 'discharge_v', name: 'Load Voltage (V)', color: '#ef4444' },
-        { id: 'discharge_i', name: 'Load Current (A)', color: '#ec4899' },
+        { id: 'solar_p', name: 'Згенерована сонячна енергія (Вт)', color: '#f59e0b' },
+        { id: 'discharge_p', name: 'Споживана енергія (Вт)', color: '#f43f5e' },
+        { id: 'solar_v', name: 'Напргуга сонячних панелей (В)', color: '#10b981' },
+        { id: 'solar_i', name: 'Струм сонячних панелей (A)', color: '#3b82f6' },
+        { id: 'battery_charge', name: 'Заряд батареї (%)', color: '#5c3ca1' },
+        { id: 'charge_v', name: 'Напруга від MPTT-Контролера/Напруга батареї (В)', color: '#8b5cf6' },
+        { id: 'charge_i', name: 'Струм від MPTT-Контролера (A)', color: '#6366f1' },
+        { id: 'discharge_v', name: 'Загальна напруга споживачів (В)', color: '#ef4444' },
+        { id: 'discharge_i', name: 'Загальний струм споживачів (A)', color: '#ec4899' },
+
+        { id: 'dev1_v', name: 'Напруга приладу 1 (В)', color: '#cc243e' },
+        { id: 'dev1_i', name: 'Струм приладу 1 (A)', color: '#800a1e' },
+        { id: 'dev1_p', name: 'Потужність приладу 1 (Вт)', color: '#802e4e' },
+
+        { id: 'dev2_v', name: 'Напруга приладу 2 (В)', color: '#3082d9' },
+        { id: 'dev2_i', name: 'Струм приладу 2 (A)', color: '#040c93' },
+        { id: 'dev2_p', name: 'Потужність приладу 2 (Вт)', color: '#82acd0' },
+
+        { id: 'dev3_v', name: 'Напруга приладу 3 (В)', color: '#97c435' },
+        { id: 'dev3_i', name: 'Струм приладу 3 (A)', color: '#5e7e04' },
+        { id: 'dev3_p', name: 'Потужність приладу 3 (Вт)', color: '#dce78a' },
     ];
 
     const fetchData = () => {
@@ -36,8 +49,8 @@ const ComparisonPage = () => {
         setError(null);
         const startIso = new Date(startTime).toISOString();
         const endIso = new Date(endTime).toISOString();
-        
-        // Dynamic window calculation based on range duration
+
+        // Динамічне обчислення розміру вікна на основі тривалості періоду
         const durationMs = new Date(endTime).getTime() - new Date(startTime).getTime();
         let window = '';
         if (durationMs <= 2 * 60 * 1000) window = '5s';
@@ -60,11 +73,12 @@ const ComparisonPage = () => {
         let url = `http://localhost:3000/api/history?start=${encodeURIComponent(startIso)}&end=${encodeURIComponent(endIso)}&window=${window}`;
         if(durationMs >= 24 * 60 * 60 * 1000)
             url += "&offset=10h"
+
         const MAX_COMPARISON_POINTS = 150;
 
         fetch(url)
             .then(res => {
-                if (!res.ok) throw new Error('Failed to fetch data');
+                if (!res.ok) throw new Error('Сталася помилка під час отримання даних. Перевірте роботу сервера');
                 return res.json();
             })
             .then(json => {
@@ -82,7 +96,7 @@ const ComparisonPage = () => {
             })
             .catch((err) => {
                 console.error(err);
-                setError(err.message || 'An error occurred while fetching data');
+                setError(err.message || 'Сталася помилка під час отримання даних. Перевірте роботу сервера');
                 setLoading(false);
             });
     };
@@ -99,7 +113,7 @@ const ComparisonPage = () => {
             if (prev.length < 2) {
                 return [...prev, id];
             }
-            // If already 2 selected, replace the last one
+            // Якщо вже обрано 2 параметри, то замінити останній
             return [prev[0], id];
         });
     };
@@ -108,16 +122,16 @@ const ComparisonPage = () => {
         <div className="min-h-screen bg-slate-50 p-4 md:p-8">
             <div className="max-w-6xl mx-auto space-y-6">
                 <button onClick={() => navigate('/')} className="flex items-center gap-2 text-slate-500 hover:text-indigo-600 font-bold transition-colors">
-                    <ArrowLeft size={20} /> Back to Dashboard
+                    <ArrowLeft size={20} /> Повернутися назад
                 </button>
 
                 <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-                    {/* Controls Panel */}
+                    {/* Панель контролю */}
                     <div className="lg:col-span-1 space-y-6">
                         <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm space-y-6">
                             <div className="flex items-center gap-2 text-slate-800 font-bold">
                                 <Settings2 size={20} className="text-indigo-600" />
-                                <h3>Parameters</h3>
+                                <h3>Параметри</h3>
                             </div>
                             <div className="space-y-2 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
                                 {availableParams.map(param => (
@@ -143,11 +157,11 @@ const ComparisonPage = () => {
                             <div className="pt-4 border-t border-slate-100 space-y-4">
                                 <div className="flex items-center gap-2 text-slate-800 font-bold">
                                     <Calendar size={20} className="text-indigo-600" />
-                                    <h3>Time Range</h3>
+                                    <h3>Обрати часовий проміжок</h3>
                                 </div>
                                 <div className="space-y-3">
                                     <div>
-                                        <label className="text-[10px] font-bold text-slate-400 uppercase ml-1">Start</label>
+                                        <label className="text-[10px] font-bold text-slate-400 uppercase ml-1">Початок</label>
                                         <input
                                             type="datetime-local"
                                             value={startTime}
@@ -156,7 +170,7 @@ const ComparisonPage = () => {
                                         />
                                     </div>
                                     <div>
-                                        <label className="text-[10px] font-bold text-slate-400 uppercase ml-1">End</label>
+                                        <label className="text-[10px] font-bold text-slate-400 uppercase ml-1">Кінець</label>
                                         <input
                                             type="datetime-local"
                                             value={endTime}
@@ -167,18 +181,18 @@ const ComparisonPage = () => {
                                     <button
                                         onClick={fetchData}
                                         disabled={loading || isInvalidRange}
-                                        title={isInvalidRange ? "Start date must be before end date" : ""}
+                                        title={isInvalidRange ? "Дата/час початку має бути раніше, ніж дата/час кінця" : ""}
                                         className={`w-full py-3 rounded-xl font-bold text-sm shadow-lg transition-all flex items-center justify-center gap-2 ${
                                             isInvalidRange 
                                             ? 'bg-slate-200 text-slate-400 cursor-not-allowed shadow-none' 
                                             : 'bg-indigo-600 text-white shadow-indigo-200 hover:bg-indigo-700 active:scale-95'
                                         }`}
                                     >
-                                        {loading ? <RefreshCw className="animate-spin" size={18} /> : 'Update Chart'}
+                                        {loading ? <RefreshCw className="animate-spin" size={18} /> : 'Оновити діаграму'}
                                     </button>
                                     {isInvalidRange && (
                                         <p className="text-[10px] text-red-500 font-bold text-center mt-1">
-                                            Start date cannot be greater than end date
+                                            Дата/час початку має бути раніше, ніж дата/час кінця
                                         </p>
                                     )}
                                 </div>
@@ -186,7 +200,7 @@ const ComparisonPage = () => {
                         </div>
                     </div>
 
-                    {/* Chart Panel */}
+                    {/* Панель діаграми */}
                     <div className="lg:col-span-3 bg-white p-6 md:p-8 rounded-3xl border border-slate-100 shadow-sm relative min-h-[500px]">
                         {loading && (
                             <div className="absolute inset-0 bg-white/50 backdrop-blur-[2px] z-10 flex items-center justify-center rounded-3xl">
@@ -195,7 +209,7 @@ const ComparisonPage = () => {
                         )}
                         
                         <div className="flex justify-between items-center mb-8">
-                            <h2 className="text-2xl font-black text-slate-800">Parameter Comparison</h2>
+                            <h2 className="text-2xl font-black text-slate-800">Огляд і порівняння параметрів</h2>
                             <div className="flex gap-4">
                                 {selectedParams.map(paramId => {
                                     const p = availableParams.find(ap => ap.id === paramId);
@@ -268,7 +282,7 @@ const ComparisonPage = () => {
                             
                             {error && (
                                 <div className="absolute inset-0 z-20 flex flex-col items-center justify-center text-red-500 bg-white/80 backdrop-blur-sm rounded-xl text-center p-4">
-                                    <p className="font-bold text-lg mb-2">Error loading comparison</p>
+                                    <p className="font-bold text-lg mb-2">Сталася помилка під час завантаження даних. Перевірте сервер!</p>
                                     <p className="text-sm">{error}</p>
                                 </div>
                             )}
@@ -276,7 +290,7 @@ const ComparisonPage = () => {
                             {data.length === 0 && !loading && !error && (
                                 <div className="absolute inset-0 z-20 flex flex-col items-center justify-center text-slate-400 bg-white rounded-xl">
                                     <Calendar size={48} strokeWidth={1} />
-                                    <p className="font-medium">No data found for this range</p>
+                                    <p className="font-medium">Не знайдено даних для заданого періоду. Спробуйте змінити часові межі</p>
                                 </div>
                             )}
                         </div>

@@ -3,7 +3,7 @@ import cors from 'cors';
 import { InfluxDB } from '@influxdata/influxdb-client';
 import * as dotenv from 'dotenv';
 
-dotenv.config();
+dotenv.config(); // Беремо секретні дані з .env
 
 const app = express();
 app.use(cors());
@@ -20,9 +20,11 @@ const {
 const influxDB = new InfluxDB({ url: INFLUX_URL!, token: INFLUX_TOKEN! });
 const queryApi = influxDB.getQueryApi(INFLUX_ORG!);
 
+// Обробник запитів на отримання історичних даних
 app.get('/api/history', async (req, res) => {
     console.log(`Incoming request: ${req.url}`);
     try {
+        // параметри запитів до influxDB
         const range = (req.query.range as string) || '1h';
         const window = req.query.window as string;
         const offset = req.query.offset as string;
@@ -72,7 +74,7 @@ app.get('/api/history', async (req, res) => {
                 }
             },
             complete() {
-                // Rename _time to time for frontend compatibility
+                // Переназиваю _time на time для сумісності з фронтендом (згідно з старндартами розробки щодо _полів)
                 const formatted = result.map(r => {
                     const { _time, ...rest } = r;
                     return {
@@ -92,6 +94,7 @@ app.get('/api/history', async (req, res) => {
     }
 });
 
+// Запуск АРІ
 app.listen(PORT, () => {
     console.log(`History API listening on port ${PORT}`);
 });

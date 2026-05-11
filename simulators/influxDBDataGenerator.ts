@@ -2,7 +2,7 @@
 import * as fs from 'fs';
 
 /**
- * Генерує сонячну генерацію (0 вночі, синусоїда вдень)
+ * Генерує дані сонячної генерації (0 вночі, синусоїда вдень)
  */
 function getSolarPower(date: Date): number {
     const hour = date.getHours() + date.getMinutes() / 60;
@@ -15,7 +15,7 @@ function generateFullInfluxCSV(startTime: Date, endTime: Date, intervalSeconds: 
     const deviceId = "esp32";
     const measurement = "sensor-data";
 
-    // Заголовки з твого файлу
+    // Заголовки файлу
     let csv = `#group,false,false,true,true,false,false,true,true,true\n`;
     csv += `#datatype,string,long,dateTime:RFC3339,dateTime:RFC3339,dateTime:RFC3339,double,string,string,string\n`;
     csv += `#default,mean,,,,,,,,\n`;
@@ -35,7 +35,7 @@ function generateFullInfluxCSV(startTime: Date, endTime: Date, intervalSeconds: 
         // Логіка заряду/розряду
         battery = solarP > 100 ? Math.min(100, battery + 0.01) : Math.max(10, battery - 0.01);
 
-        // Список полів з твого CSV
+        // Список полів для CSV
         const fields = [
             { id: 0,  f: "battery_charge", v: battery },
             { id: 1,  f: "charge_i",       v: solarP > 0 ? 5.0 + Math.random() : 0 },

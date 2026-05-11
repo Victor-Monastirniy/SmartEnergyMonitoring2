@@ -6,6 +6,7 @@ const {BROKER_URL, CLIENT_ID} = process.env
 
 const PUBLISH_INTERVAL_MS = 2000
 
+// Створення mqtt клієнта
 const client = mqtt.connect(
     BROKER_URL!,
     {
@@ -41,7 +42,7 @@ client.on("connect", () => {
         
         const batteryCharge = 82 + (Math.random() * 5); // %
 
-        // Consumers (3 devices)
+        // Споживачі (тут для виду - 3 пристрої)
         const devices = {
             dev1: { v: 230, i: Number((0.5 + Math.random() * 0.5).toFixed(2)) },
             dev2: { v: 230, i: Number((1.2 + Math.random() * 0.8).toFixed(2)) },

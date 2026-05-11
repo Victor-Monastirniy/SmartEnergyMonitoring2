@@ -27,8 +27,8 @@ export const Dashboard = ({history, status, devices, isMqttConnected}: any) => {
                 <div className="flex items-center gap-4">
                     <div>
                         <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">SmartEnergy <span
-                            className="text-indigo-600">Pro</span></h1>
-                        <p className="text-slate-500 text-sm">Real-time system monitoring</p>
+                            className="text-indigo-600">Lab</span></h1>
+                        <p className="text-slate-500 text-sm">Моніторинг мережі в реальному часі</p>
                     </div>
 
                     <button
@@ -36,23 +36,23 @@ export const Dashboard = ({history, status, devices, isMqttConnected}: any) => {
                         className="flex items-center gap-2 px-4 py-2 bg-blue-500 text-white rounded-xl text-sm font-bold shadow-lg
                         shadow-indigo-100 hover:bg-indigo-600 transition-all active:scale-95 cursor-pointer">
                         <BarChart2 size={18} />
-                        Comparison
+                        Відстеження даних
                     </button>
                 </div>
                 <div
                     className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold ${isMqttConnected ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
                     <div
                         className={`w-2.5 h-2.5 rounded-full ${isMqttConnected ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'}`}></div>
-                    {isMqttConnected ? 'Live Data' : 'Offline (Showing History)'}
+                    {isMqttConnected ? 'Система Онлайн (актуальні дані)' : 'Система Офлайн (Лише минулі збережені дані)'}
                 </div>
             </header>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
-                <StatCard title="Solar Generation" value={status.solarPower} unit="W" icon={Sun} color="bg-amber-500"/>
-                <StatCard title="Total Load" value={status.dischargePower} unit="W" icon={Zap} color="bg-rose-500"/>
-                <StatCard title="Battery Storage" value={status.batteryCharge} unit="%" icon={Battery}
+                <StatCard title="Сонячна генерація" value={status.solarPower} unit="Вт" icon={Sun} color="bg-amber-500"/>
+                <StatCard title="Загальне споживання енергії" value={status.dischargePower} unit="Вт" icon={Zap} color="bg-rose-500"/>
+                <StatCard title="Заряд батареї" value={status.batteryCharge} unit="%" icon={Battery}
                           color="bg-emerald-500"/>
-                <StatCard title="MPPT Efficiency" value={status.mpptEfficiency} unit="%" icon={TrendingUp}
+                <StatCard title="Ефективність MPPT-контролера" value={status.mpptEfficiency} unit="%" icon={TrendingUp}
                           color="bg-indigo-500"/>
             </div>
 
@@ -60,7 +60,7 @@ export const Dashboard = ({history, status, devices, isMqttConnected}: any) => {
                 <div
                     className="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-slate-100 transition-transform hover:scale-[1.01]">
                     <div className="flex items-center justify-between mb-4">
-                        <h2 className="text-lg font-bold text-slate-800">Energy Production vs Usage</h2>
+                        <h2 className="text-lg font-bold text-slate-800">Генерація vs Споживання енергії</h2>
                         <ArrowBigRightDashIcon
                             className="cursor-pointer text-orange-600 self-end border rounded-lg hover:bg-emerald-500 hover:text-slate-800 transition-transform hover:scale-110"
                             size={24} onClick={() => navigate('/analytics/production')}/>
@@ -78,12 +78,24 @@ export const Dashboard = ({history, status, devices, isMqttConnected}: any) => {
                                     boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)'
                                 }}/>
                                 <Legend verticalAlign="bottom" height={36} iconType="circle" onClick={toggleKey}/>
-                                <Area hide={hiddenKeys['consumption']} isAnimationActive={false} type="monotone"
-                                      dataKey="consumption" stroke="#f43f5e" fillOpacity={0} fill="#f43f5e"
-                                      strokeWidth={3} name="Load (W)"/>
-                                <Area hide={hiddenKeys['solar']} isAnimationActive={false} type="monotone"
-                                      dataKey="solar" stroke="#f59e0b" fillOpacity={0} fill="#f59e0b" strokeWidth={3}
-                                      name="Solar (W)"/>
+                                <Area hide={hiddenKeys['consumption']}
+                                      isAnimationActive={false}
+                                      type="monotone"
+                                      dataKey="consumption"
+                                      stroke="#f43f5e"
+                                      fillOpacity={0}
+                                      fill="#f43f5e"
+                                      strokeWidth={3}
+                                      name="Споживання (Вт)"/>
+                                <Area hide={hiddenKeys['solar']}
+                                      isAnimationActive={false}
+                                      type="monotone"
+                                      dataKey="solar"
+                                      stroke="#f59e0b"
+                                      fillOpacity={0}
+                                      fill="#f59e0b"
+                                      strokeWidth={3}
+                                      name="Сонячна генерація (Вт)"/>
                             </AreaChart>
                         </ResponsiveContainer>
                     </div>
@@ -92,16 +104,16 @@ export const Dashboard = ({history, status, devices, isMqttConnected}: any) => {
                     className="lg:col-span-1 bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col items-center justify-center gap-8">
                     <Gauge size={80} className="text-indigo-500"/>
                     <div className="text-center">
-                        <p className="text-slate-400 font-bold uppercase text-[10px]">System Voltage</p>
-                        <h2 className="text-5xl font-black text-slate-800">{status.dischargeV.toFixed(1)}V</h2>
-                        <p className="text-slate-400 font-medium">{status.dischargeA.toFixed(2)}A Load</p>
+                        <p className="text-slate-400 font-bold uppercase text-[10px]">Напруга в системі</p>
+                        <h2 className="text-5xl font-black text-slate-800">{status.dischargeV.toFixed(1)} В</h2>
+                        <p className="text-slate-400 font-medium">{status.dischargeA.toFixed(2)} A (струм)</p>
                     </div>
                 </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 <div className="transition-transform hover:scale-[1.02]">
-                    <VAGraph title="Solar" icon="☀️" data={history} vKey="solar_v" iKey="solar_i" vColor="#f59e0b"
+                    <VAGraph title="Сонячні панелі" icon="☀️" data={history} vKey="solar_v" iKey="solar_i" vColor="#f59e0b"
                              iColor="#10b981" onClickMove={() => navigate('/analytics/solar')}/>
                 </div>
                 <div className="transition-transform hover:scale-[1.02]">
@@ -109,14 +121,14 @@ export const Dashboard = ({history, status, devices, isMqttConnected}: any) => {
                              iColor="#8b5cf6" onClickMove={() => navigate('/analytics/charge')}/>
                 </div>
                 <div className="transition-transform hover:scale-[1.02]">
-                    <VAGraph title="Load" icon="⚡" data={history} vKey="discharge_v" iKey="discharge_i" vColor="#ef4444"
+                    <VAGraph title="Споживання" icon="⚡" data={history} vKey="discharge_v" iKey="discharge_i" vColor="#ef4444"
                              iColor="#6366f1" onClickMove={() => navigate('/analytics/discharge')}/>
                 </div>
             </div>
 
             <section className="space-y-4 pb-8">
-                <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2"><Activity size={24}
-                                                                                                   className="text-indigo-600"/> Devices
+                <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2">
+                    <Activity size={24} className="text-indigo-600"/> Пристрої в системі
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     {devices.map((device: ConsumerDevice) => (<ConsumerCard key={device.id} device={device} />))}

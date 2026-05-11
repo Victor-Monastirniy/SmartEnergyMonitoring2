@@ -87,7 +87,7 @@ mqttClient.on("error", err => {
     console.error("MQTT Error: ", err.message)
 })
 
-// При Перериванні (Ctrl+C)
+// При перериванні програми (Ctrl+C) виконується наступне:
 process.on("SIGINT", () => {
     console.log("Зупинка ін'єктора")
     writeApi.close()
