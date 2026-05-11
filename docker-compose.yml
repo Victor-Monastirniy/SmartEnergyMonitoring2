@@ -49,7 +49,7 @@ services:
     ports:
       - "5173:5173"
     volumes:
-      - ./frontend:/app       # Прокидаємо ваш у контейнер
+      - ./frontend:/app       # Прокидаємо у контейнер
       - /app/node_modules     # Окремий розділ для модулів
     environment:
       - WATCHPACK_POLLING=true
@@ -74,4 +74,4 @@ services:
       - PORT=3000
 
 volumes:
-  influxdb_data: # Тут ми оголошуємо том для всього проєкту
+  influxdb_data: # оголошено том для всього проєкту

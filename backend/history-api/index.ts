@@ -94,6 +94,55 @@ app.get('/api/history', async (req, res) => {
     }
 });
 
+// Endpoint to check ingestor status
+app.get('/api/status', async (req, res) => {
+    try {
+        const query = `
+            from(bucket: "${INFLUX_BUCKET}")
+                |> range(start: -24h)
+                |> filter(fn: (r) => r["_measurement"] == "sensor-data")
+                |> last()
+        `;
+
+        let lastRecord: any = null;
+        queryApi.queryRows(query, {
+            next(row, tableMeta) {
+                lastRecord = tableMeta.toObject(row);
+            },
+            error(error) {
+                console.error("Status check error:", error);
+                res.status(500).json({ status: 'error', errorDetails: "Помилка отримання даних з бази даних. Перевірте базу даних!" });
+            },
+            complete() {
+                if (lastRecord) {
+                    const lastTime = new Date(lastRecord._time).getTime();
+                    const now = Date.now();
+                    const diff = (now - lastTime) / 1000; // seconds
+
+                    // If data was received in the last 70 seconds, it's active
+                    const isActive = diff <= 70;
+
+                    res.json({
+                        status: isActive ? 'active' : 'waiting',
+                        lastRecordTime: lastRecord._time,
+                        secondsSinceLastRecord: diff
+                    });
+                } else {
+                    res.json({
+                        status: 'waiting',
+                        lastRecordTime: null,
+                        secondsSinceLastRecord: null,
+                        message: 'Останній запис даних в базу був більше 24-х годин тому.'
+                    });
+                }
+            },
+        });
+    } catch (error: any) {
+        console.error("Internal error in status check:", error);
+        res.status(500).json({ error: 'Internal server error', errorDetails: "Помилка виконання запиту до сервера!" });
+    }
+});
+
 // Запуск АРІ
 app.listen(PORT, () => {
     console.log(`History API listening on port ${PORT}`);

@@ -7,12 +7,12 @@ import {
 import {
     AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
 } from 'recharts';
-import {StatCard, ConsumerCard} from "./DashboardCards.tsx"
+import {StatCard, ConsumerCard, IngestorCard} from "./DashboardCards.tsx"
 import VAGraph from "./VAGraph.tsx";
 import type { ConsumerDevice } from "../types.ts";
 
 
-export const Dashboard = ({history, status, devices, isMqttConnected}: any) => {
+export const Dashboard = ({history, status, devices, isMqttConnected, ingestorInfo}: any) => {
     const navigate = useNavigate();
     const [hiddenKeys, setHiddenKeys] = useState<Record<string, boolean>>({});
 
@@ -55,7 +55,7 @@ export const Dashboard = ({history, status, devices, isMqttConnected}: any) => {
                 <StatCard title="Ефективність MPPT-контролера" value={status.mpptEfficiency} unit="%" icon={TrendingUp}
                           color="bg-indigo-500"/>
             </div>
-
+            <IngestorCard data={ingestorInfo} />
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 <div
                     className="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-slate-100 transition-transform hover:scale-[1.01]">

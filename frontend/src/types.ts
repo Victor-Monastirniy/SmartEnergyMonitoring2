@@ -35,4 +35,13 @@ interface ConsumerDevice {
     color: string;
 }
 
-export type {HistoryPoint, ConsumerDevice, SystemStatus};
+interface IngestorStatus {
+    status: 'active' | 'error' | 'waiting';
+    lastRecordTime?: string | null;
+    secondsSinceLastRecord?: number | null;
+    message?: string; // Для випадку, коли даних немає > 24 год,
+    errorDetails?: string;
+}
+
+
+export type {HistoryPoint, ConsumerDevice, SystemStatus, IngestorStatus};

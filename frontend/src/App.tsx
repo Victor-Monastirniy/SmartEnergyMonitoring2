@@ -18,6 +18,16 @@ const MAX_CHART_POINTS = 50;
 const App = () => {
   const [history, setHistory] = useState<HistoryPoint[]>([]);
   const [isMqttConnected, setIsMqttConnected] = useState(false);
+  const isMqttConnectedRef = useRef(isMqttConnected);
+  useEffect(() => {
+    isMqttConnectedRef.current = isMqttConnected;
+  }, [isMqttConnected]);
+  const [ingestorInfo, setIngestorInfo] = useState<Object | null>({
+    status: 'waiting',
+    lastRecordTime: null,
+    secondsSinceLastRecord: null,
+    message: 'Очікування на відповідь від бази даних'
+  });
   const lastDataTime = useRef<number>(Date.now());
 
   const [status, setStatus] = useState<SystemStatus>({
@@ -135,16 +145,38 @@ const App = () => {
 
     client.on('message', handleMessage);
 
-    const interval = setInterval(() => {
+    const intervalMqttMonitoring = setInterval(() => {
       if (Date.now() - lastDataTime.current > 5000) {
         setIsMqttConnected(false);
         setDevices(prev => prev.map(d => ({ ...d, voltage: 0, current: 0, consumption: 0 })));
       }
     }, 2000);
 
+    const intervalIngestorMonitoring = setInterval(() => {
+      // Check ingestor status
+      if(!isMqttConnectedRef.current){
+        console.log("HERE!")
+        console.log(ingestorInfo)
+        console.log(isMqttConnected)
+        setIngestorInfo({
+          status: "error",
+          errorDetails: "Система Офлайн, дані не передаються і нема що зберігати"
+        })
+        return
+      }
+      fetch('http://localhost:3000/api/status')
+          .then(res => res.json())
+          .then(data => setIngestorInfo(data))
+          .catch(() => setIngestorInfo({
+            status: "error",
+            errorDetails: "Не вийшло встановити зв'язок з History-API модулем. Стан бази даних невідомий"
+          }));
+    }, 10000)
+
     return () => {
       client.removeListener('message', handleMessage);
-      clearInterval(interval);
+      clearInterval(intervalMqttMonitoring);
+      clearInterval(intervalIngestorMonitoring);
     };
   }, []);
 
@@ -157,6 +189,7 @@ const App = () => {
                 status={status}
                 devices={devices}
                 isMqttConnected={isMqttConnected}
+                ingestorInfo={ingestorInfo}
             />
           } />
           <Route path="/analytics/:type" element={<AnalyticsPage />} />
