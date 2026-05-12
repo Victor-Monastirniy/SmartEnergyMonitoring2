@@ -155,9 +155,6 @@ const App = () => {
     const intervalIngestorMonitoring = setInterval(() => {
       // Check ingestor status
       if(!isMqttConnectedRef.current){
-        console.log("HERE!")
-        console.log(ingestorInfo)
-        console.log(isMqttConnected)
         setIngestorInfo({
           status: "error",
           errorDetails: "Система Офлайн, дані не передаються і нема що зберігати"

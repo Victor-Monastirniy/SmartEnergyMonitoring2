@@ -40,6 +40,8 @@ services:
       - influxdb
       - mosquitto
     env_file: ./backend/ingestor/.env
+    environment:
+      - TZ=Europe/Berlin
 
   # React App (Фронтенд)
   frontend:

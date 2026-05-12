@@ -18,7 +18,7 @@ const ComparisonPage = () => {
     
     const [selectedParams, setSelectedParams] = useState(['solar_p', 'discharge_p']);
 
-    const isInvalidRange = new Date(startTime) > new Date(endTime);
+    const isInvalidRange = new Date(startTime) >= new Date(endTime);
 
     const availableParams = [
         { id: 'solar_p', name: 'Згенерована сонячна енергія (Вт)', color: '#f59e0b' },

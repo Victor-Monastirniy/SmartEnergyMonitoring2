@@ -21,7 +21,8 @@ const influxDB = new InfluxDB({
 
 const writeApi = influxDB.getWriteApi(INFLUX_ORG!, INFLUX_BUCKET!, "ms")
 const mqttClient = mqtt.connect(MQTT_URL!, {
-    clientId: clientId
+    clientId: clientId,
+    clean: true // Брокер видалятиме підписки та незавершені повідомлення при відключенні //!
 })
 
 // Підключення до MQTT
@@ -75,7 +76,7 @@ mqttClient.on("message", (topic, message) => {
             writeApi.writePoint(point)
 
             // Лог
-            console.log(new Date(data.timestamp).toLocaleString(), "Solar P:", (data.solar?.v * data.solar?.i || 0).toFixed(1), "Load P:", (data.discharge?.v * data.discharge?.i || 0).toFixed(1))
+            console.log(new Date(data.timestamp).toLocaleString("uk-UA"), "Solar P:", (data.solar?.v * data.solar?.i || 0).toFixed(1), "Load P:", (data.discharge?.v * data.discharge?.i || 0).toFixed(1))
         } catch (error) {
             console.error("Помилка парсингу:", error instanceof Error ? error.message : error)
             console.error("Payload:", payload)
